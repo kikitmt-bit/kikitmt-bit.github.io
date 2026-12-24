@@ -2,4 +2,6 @@
 
 La page qui réunit les jeux de soirée : https://kikitmt-bit.github.io/
 Pour ajouter un jeu : copier son `og.jpg` dans `img/`, dupliquer un bloc `<article>` dans `index.html` (`--f` = couleur de fond, `--e` = couleur du texte).
+Chaque bloc dit, toujours dans le même ordre : combien de joueurs, **combien de téléphones il faut au minimum**, puis ce qu'apporte une télé ou une tablette, avec la mention « facultatif ». Le bouton « Cet écran est la télé » ne s'affiche que sur un grand écran ; sur téléphone, le pied de page explique comment faire.
+`og.jpg` est l'assemblage des quatre images de `img/` : à refaire quand l'une d'elles change.
 Les liens sont relatifs : ils ne marchent que sur le site en ligne.

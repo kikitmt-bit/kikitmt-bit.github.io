@@ -34,42 +34,79 @@ img{display:block;width:100%;height:auto;aspect-ratio:1200/630}
 .t{padding:14px 18px 0;display:grid;gap:12px}
 h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 b{font-weight:900}
+p{text-wrap:pretty}
+.mat{list-style:none;padding:0;display:grid;gap:8px}
+.mat li{display:grid;grid-template-columns:2.900em 1fr;gap:.75em;align-items:center;padding:.6em .8em;border-radius:14px;border:2px solid var(--e)}
+.mat .tel{background:var(--e);color:var(--f)}
+.mat .plus{border-style:dashed}
+.mat svg{display:block;width:100%;height:2.500em;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.mat b{display:block;font-size:1.12em;line-height:1.2}
+.mat .tel b{font-size:1.4em;line-height:1.1}
+.mat i{display:inline-block;font:700 .68em/1 Rubik,system-ui,sans-serif;padding:.4em .65em;margin-left:.25em;border-radius:9px;background:var(--e);color:var(--f);vertical-align:.14em}
 nav{display:flex;flex-wrap:wrap;gap:8px}
+.grand{display:none!important}
+.nb{white-space:nowrap}
+footer{padding:18px 18px max(20px,env(safe-area-inset-bottom))}
 nav a{min-height:50px;padding:10px 18px;border-radius:14px;display:inline-flex;align-items:center;font-weight:700;text-decoration:none;border:3px solid var(--e)}
 nav a:first-child{background:var(--e);color:var(--f);font-weight:900;font-size:19px;padding-inline:28px}
 nav a:active{transform:scale(.97)}
 :focus-visible{outline:5px solid #fff;outline-offset:3px;box-shadow:0 0 0 10px #1D1430;border-radius:14px}
-@media (min-width:700px){main{grid-template-columns:1fr 1fr}.t{padding-inline:26px}article{padding-bottom:26px;display:grid;align-content:center}}
+@media (min-width:700px){.grand{display:inline-flex!important}footer{display:none}main{grid-template-columns:1fr 1fr}.t{padding-inline:26px}article{padding-bottom:26px;display:grid;align-content:center}}
 @media (min-width:1000px) and (orientation:landscape){
   body{height:100vh;font-size:clamp(17px,1.45vw,30px)}header{padding:1.6vh 2.4vw}h1{font-size:clamp(30px,3.2vw,64px)}
-  main{grid-template-rows:1fr 1fr}article{padding:0;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}.t{padding:0 1.6vw 0 .6vw;gap:1.8vh}
-  nav a{font-size:.95em;min-height:2.7em;padding:.4em .9em}nav a:first-child{font-size:1.15em;padding-inline:1.5em}
+  header{display:flex;align-items:baseline;gap:1.2em;flex-wrap:wrap}
+  main{grid-template-rows:1fr 1fr}article{padding:0;grid-template-columns:minmax(0,1fr) minmax(0,1.500fr);align-items:center}.t{padding:0 1.4vw 0 1vw;gap:1.1vh;font-size:.8em}
+  .mat{gap:.9vh}.mat li{padding:.45em .8em}
+  nav a{min-height:2.6em;padding:.3em .9em}nav a:first-child{font-size:1.2em;padding-inline:1.5em}nav.trois a{padding-inline:.7em;min-height:2.4em}nav.trois a:first-child{font-size:1em}
 }
 </style>
 </head>
 <body>
-<header><h1>On joue à quoi ?</h1></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="un" viewBox="0 0 48 40"><rect x="14" y="3" width="20" height="34" rx="4"/><path d="M22 31h4"/></symbol>
+  <symbol id="chacun" viewBox="0 0 48 40"><path d="M12.500 34H6a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3h6.500M35.500 34H42a3 3 0 0 0 3-3V12a3 3 0 0 0-3-3h-6.500"/><rect x="15" y="3" width="18" height="34" rx="4"/><path d="M22 31h4"/></symbol>
+  <symbol id="tele" viewBox="0 0 48 40"><rect x="4" y="4" width="40" height="26" rx="4"/><path d="M15 37h18M24 30v7"/></symbol>
+  <symbol id="sans" viewBox="0 0 48 40"><rect x="4" y="4" width="40" height="26" rx="4"/><path d="M15 37h18M24 30v7M7 38 41 2"/></symbol>
+</svg>
+<header><h1>On joue à quoi ?</h1><p>Rien à installer. La télé n'est jamais obligatoire.</p></header>
 <main>
   <article style="--f:#0F7480;--e:#FFF9EC">
     <a href="pifometre/" tabindex="-1" aria-hidden="true"><img src="img/pifometre.jpg" width="1200" height="630" alt=""></a>
-    <div class="t"><h2>Chouïa</h2><p><b>À partir de 2, un seul téléphone.</b> Le médium donne un indice, les autres tournent la roue.</p>
-    <nav><a href="pifometre/" aria-label="Jouer à Chouïa">Jouer</a><a href="pifometre/tv/" aria-label="Chouïa sur la télé">Sur la télé</a></nav></div>
+    <div class="t"><h2>Chouïa</h2><p><b>À partir de 2 joueurs.</b> Le médium donne un indice, les autres tournent la roue.</p>
+    <ul class="mat">
+      <li class="tel"><svg aria-hidden="true"><use href="#un"/></svg><p><b>1 seul téléphone</b>pour tout le monde. On se le passe.</p></li>
+      <li class="plus"><svg aria-hidden="true"><use href="#tele"/></svg><p><b>Télé ou tablette <i>facultatif</i></b>Tout le monde voit la roue et les scores en grand. Le jeu est le même sans.</p></li>
+    </ul>
+    <nav><a href="pifometre/" aria-label="Jouer à Chouïa">Jouer</a><a href="pifometre/tv/" class="grand" aria-label="Chouïa : cet écran est la télé">Cet écran est la télé</a></nav></div>
   </article>
   <article style="--f:#9ADCF7;--e:#22203A">
     <a href="pile-pareil/" tabindex="-1" aria-hidden="true"><img src="img/pile-pareil.jpg" width="1200" height="630" alt=""></a>
-    <div class="t"><h2>Chips</h2><p><b>De 2 à 12, un téléphone chacun</b> ou un seul écran pour tous.</p>
-    <nav><a href="pile-pareil/" aria-label="Jouer à Chips">Jouer</a><a href="pile-pareil/tv/" aria-label="Chips sur la télé">Sur la télé</a><a href="pile-pareil/?solo" aria-label="Chips sur un seul écran">Un seul écran</a></nav></div>
+    <div class="t"><h2>Chips</h2><p><b>De 2 à 12 joueurs.</b> Une phrase à finir, et toute l'équipe doit dire pareil.</p>
+    <ul class="mat">
+      <li class="tel"><svg aria-hidden="true"><use href="#chacun"/></svg><p><b>1 téléphone suffit</b>ou un par joueur, pour répondre aussi en secret ou à distance.</p></li>
+      <li class="plus"><svg aria-hidden="true"><use href="#tele"/></svg><p><b>Télé ou tablette <i>facultatif</i></b>Tout le monde voit les cartes et les scores en grand, avec les sons et la musique. Le jeu est le même sans.</p></li>
+    </ul>
+    <nav class="trois"><a href="pile-pareil/" aria-label="Jouer à Chips, un téléphone par joueur">Un téléphone chacun</a><a href="pile-pareil/?solo" aria-label="Chips avec un seul téléphone pour tous">Un seul pour tous</a><a href="pile-pareil/tv/" class="grand" aria-label="Chips : cet écran est la télé">Cet écran est la télé</a></nav></div>
   </article>
   <article style="--f:#FFC72C;--e:#1B1530">
     <a href="mots-louches/" tabindex="-1" aria-hidden="true"><img src="img/mots-louches.jpg" width="1200" height="630" alt=""></a>
-    <div class="t"><h2>Mémé Tromblon</h2><p><b>À partir de 2, un téléphone chacun.</b> Un indice, et vos partenaires devinent les bons mots.</p>
-    <nav><a href="mots-louches/" aria-label="Jouer à Mémé Tromblon">Jouer</a><a href="mots-louches/tv/" aria-label="Mémé Tromblon sur la télé">Sur la télé</a></nav></div>
+    <div class="t"><h2>Mémé Tromblon</h2><p><b>À partir de 2 joueurs.</b> Un indice, et vos partenaires devinent les bons mots.</p>
+    <ul class="mat">
+      <li class="tel"><svg aria-hidden="true"><use href="#chacun"/></svg><p><b>Au moins 2 téléphones</b>Un par joueur.</p></li>
+      <li class="plus"><svg aria-hidden="true"><use href="#tele"/></svg><p><b>Télé ou tablette <i>facultatif</i></b>Il faut moins de téléphones : 2 suffisent, un par équipe, même à dix. Les autres jouent sur l'écran.</p></li>
+    </ul>
+    <nav><a href="mots-louches/" aria-label="Jouer à Mémé Tromblon">Jouer</a><a href="mots-louches/tv/" class="grand" aria-label="Mémé Tromblon : cet écran est la télé">Cet écran est la télé</a></nav></div>
   </article>
   <article style="--f:#D9C6A0;--e:#2A1A10">
     <a href="le-siecle-noir/" tabindex="-1" aria-hidden="true"><img src="img/le-siecle-noir.jpg" width="1200" height="630" alt=""></a>
-    <div class="t"><h2>Le Siècle Noir</h2><p><b>De 2 à 4, un écran chacun.</b> Conquêtes et trahisons, en une demi-heure environ.</p>
+    <div class="t"><h2>Le Siècle Noir</h2><p><b>De 2 à 4 joueurs, ou seul contre l'ordinateur.</b> Conquêtes et trahisons, en 45 minutes environ.</p>
+    <ul class="mat">
+      <li class="tel"><svg aria-hidden="true"><use href="#chacun"/></svg><p><b>Au moins 2 téléphones</b>Un par joueur. Une tablette ou un PC marche aussi.</p></li>
+      <li class="plus"><svg aria-hidden="true"><use href="#sans"/></svg><p><b>Pas besoin de télé</b>Chacun prépare ses coups en secret, sur son propre écran.</p></li>
+    </ul>
     <nav><a href="le-siecle-noir/" aria-label="Jouer au Siècle Noir">Jouer</a></nav></div>
   </article>
 </main>
+<footer><b>Envie d'ajouter une télé ou une tablette&nbsp;?</b> Dans son navigateur, ouvrez <span class="nb">kikitmt-bit.github.io</span>, choisissez le jeu, puis touchez «&nbsp;Cet écran est la télé&nbsp;».</footer>
 </body>
 </html>
