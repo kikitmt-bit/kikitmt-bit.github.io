@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>On joue à quoi ?</title>
-<meta name="description" content="Quatre jeux de soirée à jouer en famille ou entre amis, sur téléphone, tablette ou télé. Rien à installer.">
+<meta name="description" content="Cinq jeux de soirée à jouer en famille ou entre amis, sur téléphone, tablette ou télé. Rien à installer.">
 <meta property="og:title" content="On joue à quoi ?">
-<meta property="og:description" content="Quatre jeux de soirée, sur téléphone, tablette ou télé. Rien à installer.">
+<meta property="og:description" content="Cinq jeux de soirée, sur téléphone, tablette ou télé. Rien à installer.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kikitmt-bit.github.io/">
 <meta property="og:image" content="https://kikitmt-bit.github.io/og.jpg">
@@ -51,13 +51,13 @@ nav a{min-height:50px;padding:10px 18px;border-radius:14px;display:inline-flex;a
 nav a:first-child{background:var(--e);color:var(--f);font-weight:900;font-size:19px;padding-inline:28px}
 nav a:active{transform:scale(.97)}
 :focus-visible{outline:5px solid #fff;outline-offset:3px;box-shadow:0 0 0 10px #1D1430;border-radius:14px}
-@media (min-width:700px){.grand{display:inline-flex!important}footer{display:none}main{grid-template-columns:1fr 1fr}.t{padding-inline:26px}article{padding-bottom:26px;display:grid;align-content:center}}
+@media (min-width:700px){.grand{display:inline-flex!important}footer{display:none}main{grid-template-columns:1fr 1fr}.t{padding-inline:26px}article{padding-bottom:26px;display:grid;align-content:center}.large{grid-column:1/-1;grid-template-columns:1fr 1fr;align-items:center;padding-bottom:0}.large .t{padding-block:18px}}
 @media (min-width:1000px) and (orientation:landscape){
   body{height:100vh;font-size:clamp(17px,1.45vw,30px)}header{padding:1.6vh 2.4vw}h1{font-size:clamp(30px,3.2vw,64px)}
   header{display:flex;align-items:baseline;gap:1.2em;flex-wrap:wrap}
-  main{grid-template-rows:1fr 1fr}article{padding:0;grid-template-columns:minmax(0,1fr) minmax(0,1.500fr);align-items:center}.t{padding:0 1.4vw 0 1vw;gap:1.1vh;font-size:.8em}
+  main{grid-template:minmax(0,1fr)/repeat(5,minmax(0,1fr))}article,.large{grid-column:auto;padding:0;grid-template:auto 1fr/minmax(0,1fr);align-content:start;align-items:stretch}.t,.large .t{padding:1.6vh .8vw 1.8vh;gap:1.3vh;font-size:.8em;grid-template-rows:auto auto 1fr}nav{align-self:end}nav a{flex:1 1 100%;justify-content:center;text-align:center}.mat li{grid-template-columns:2em 1fr!important;gap:.6em!important}.mat svg{height:2em!important}
   .mat{gap:.9vh}.mat li{padding:.45em .8em}
-  nav a{min-height:2.6em;padding:.3em .9em}nav a:first-child{font-size:1.2em;padding-inline:1.5em}nav.trois a{padding-inline:.7em;min-height:2.4em}nav.trois a:first-child{font-size:1em}
+  nav a{min-height:2.6em;padding:.3em .9em}nav a:first-child{font-size:1.2em;padding-inline:1.5em}nav.trois a{min-height:2.4em;padding-inline:.4em}nav.trois a:first-child{font-size:1em;padding-inline:.4em}
 }
 </style>
 </head>
@@ -70,9 +70,18 @@ nav a:active{transform:scale(.97)}
 </svg>
 <header><h1>On joue à quoi ?</h1><p>Rien à installer. La télé n'est jamais obligatoire.</p></header>
 <main>
+  <article class="large" style="--f:#F25C3B;--e:#3A0E26">
+    <a href="medium/" tabindex="-1" aria-hidden="true"><img src="img/medium.jpg" width="1200" height="630" alt=""></a>
+    <div class="t"><h2>Médium</h2><p><b>De 3 à 12 joueurs.</b> Que pense Maxime ? Devine son nombre, pas la bonne réponse.</p>
+    <ul class="mat">
+      <li class="tel"><svg aria-hidden="true"><use href="#chacun"/></svg><p><b>Un téléphone chacun</b>Donc au moins 3. Tout le monde répond en même temps, en secret.</p></li>
+      <li class="plus"><svg aria-hidden="true"><use href="#tele"/></svg><p><b>Télé ou tablette <i>facultatif</i></b>Tout le monde suit la question, les réponses et les scores en grand, avec les sons et la musique. Le jeu est le même sans.</p></li>
+    </ul>
+    <nav><a href="medium/" aria-label="Jouer à Médium">Jouer</a><a href="medium/tv/" class="grand" aria-label="Médium : cet écran est la télé">Cet écran est la télé</a></nav></div>
+  </article>
   <article style="--f:#EEE6D1;--e:#1D1712">
     <a href="pifometre/" tabindex="-1" aria-hidden="true"><img src="img/pifometre.jpg" width="1200" height="630" alt=""></a>
-    <div class="t"><h2>Chouïa</h2><p><b>À partir de 2 joueurs.</b> Le médium donne un indice, les autres tournent la roue.</p>
+    <div class="t"><h2>Chouïa</h2><p><b>À partir de 2 joueurs.</b> Une personne donne un indice, les autres tournent la roue.</p>
     <ul class="mat">
       <li class="tel"><svg aria-hidden="true"><use href="#un"/></svg><p><b>1 seul téléphone</b>pour tout le monde. On se le passe.</p></li>
       <li class="plus"><svg aria-hidden="true"><use href="#tele"/></svg><p><b>Télé ou tablette <i>facultatif</i></b>Tout le monde voit la roue et les scores en grand. Le jeu est le même sans.</p></li>
