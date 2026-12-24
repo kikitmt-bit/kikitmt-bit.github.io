@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Médium</title>
+<meta name="description" content="Que pense Maxime ? Devine son nombre, pas la bonne réponse. Un jeu en famille, un téléphone par joueur, télé facultative. Rien à installer.">
+<meta property="og:title" content="Médium">
+<meta property="og:description" content="Ne cherche pas la bonne réponse : cherche ce que l'autre a en tête. Rejoins la partie.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kikitmt-bit.github.io/medium/">
+<meta property="og:image" content="https://kikitmt-bit.github.io/medium/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F25C3B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="css/fonts/righteous.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="css/fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="home">
+<div id="rings" aria-hidden="true"></div>
+<main id="home" class="screen">
+  <h1 class="logo">Médium</h1>
+  <p class="lead">Devine le nombre que l'autre a en tête.</p>
+  <div id="home-head" aria-hidden="true"></div>
+  <form id="home-form" novalidate>
+    <input id="in-name" aria-label="Ton prénom" maxlength="14" autocomplete="given-name" enterkeyhint="done" placeholder="Ton prénom">
+    <button type="button" id="btn-create" class="btn">Créer une partie<small>un téléphone par joueur, dès 3 joueurs</small></button>
+    <div class="row" id="code-row">
+      <input id="in-code" class="code" aria-label="Code de la partie" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="CODE">
+      <button id="btn-join" class="btn ghost">Rejoindre</button>
+    </div>
+    <p id="home-msg" class="msg" role="alert"></p>
+  </form>
+  <nav class="links"><button class="pill" data-do="rules">Règles</button><button id="btn-tele" class="pill" data-do="tvhome">Télé (facultatif)</button><a class="pill" href="https://kikitmt-bit.github.io/">Nos jeux</a></nav>
+</main>
+
+<main id="lobby" class="screen" hidden>
+  <header class="bar"><button class="pill" data-do="quit">Quitter</button><b class="logo">Médium</b><button class="pill" data-do="rules">Règles</button></header>
+  <section class="invite">
+    <div><p>Code de la partie</p><p id="lobby-code" class="bigcode"></p><button class="btn small" data-do="share">Inviter</button><p class="howto">Scannez avec vos téléphones, écrivez votre prénom, c'est parti.</p></div>
+    <div id="qr"></div>
+  </section>
+  <section id="players"></section>
+  <section id="opts"></section>
+  <footer id="lobby-foot" class="foot"></footer>
+</main>
+
+<main id="game" class="screen" hidden>
+  <header id="g-top"></header>
+  <section id="g-main"></section>
+  <footer id="g-bar" class="foot"></footer>
+</main>
+
+<div id="intro" aria-live="polite" hidden></div>
+<div id="offline" role="status" hidden>Connexion perdue, on réessaie…</div>
+<button id="wake" hidden>Activer le son</button>
+<dialog id="ask"></dialog>
+<dialog id="dlg"><div id="dlg-in"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

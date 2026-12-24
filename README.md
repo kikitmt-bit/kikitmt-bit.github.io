@@ -5,3 +5,5 @@ Pour ajouter un jeu : copier son `og.jpg` dans `img/`, dupliquer un bloc `<artic
 Chaque bloc dit, toujours dans le même ordre : combien de joueurs, **combien de téléphones il faut au minimum**, puis ce qu'apporte une télé ou une tablette, avec la mention « facultatif ». Le bouton « Cet écran est la télé » ne s'affiche que sur un grand écran ; sur téléphone, le pied de page explique comment faire.
 `og.jpg` est l'assemblage des images de `img/` et du titre : à refaire quand l'une d'elles change.
 Les liens sont relatifs : ils ne marchent que sur le site en ligne.
+
+Médium n'a pas de dépôt à lui : il est ici, dans `medium/`, avec son propre README et ses tests. Les autres jeux ont chacun le leur.
