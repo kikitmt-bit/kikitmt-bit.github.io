@@ -6,7 +6,7 @@
 // La dernière question, « Que pense tout le monde ? », vise le milieu de toutes les réponses et compte double.
 import { BANK } from "./questions.js";
 
-export const GAME = "medium", VERSION = 1;
+export const GAME = "medium", VERSION = 2;
 export const MIN = 3, MAX = 12, HEADS = 12, TIMES = [30, 45, 60], INTRO_MS = 3400, LATE_MS = 15000, GRACE_MS = 1500, TOP = 1e30;
 export const points = (n) => (n >= 7 ? [3, 2, 1] : n >= 5 ? [3, 2] : [3]);
 export const lapsFor = (n) => (n <= 3 ? 3 : n <= 6 ? 2 : 1);
@@ -14,26 +14,25 @@ export const lapsFor = (n) => (n <= 3 ? 3 : n <= 6 ? 2 : 1);
 // ---------- les questions ----------
 export const ALL = Object.entries(BANK).flatMap(([theme, l]) => l.map(([t, u, a, note = "", f = ""]) => {
   const open = typeof a === "string", v = open ? null : a;
-  return { t, u, v, about: open ? +a.slice(1) : a, note, theme, kind: t.includes("{") ? "toi" : open ? "avis" : "vrai", r: f.includes("r"), y: f.includes("a"), x: f.includes("x") };
+  return { t, u, v, about: open ? +a.slice(1) : a, note, theme: f.includes("a") ? "dates" : theme, kind: theme === "autre" ? "autre" : open ? "avis" : "vrai", r: f.includes("r"), y: f.includes("a"), x: f.includes("x"), live: f.includes("t") };
 }));
-// La phrase telle qu'on la lit : « toi » pour la personne sur la sellette, son prénom pour les autres.
-export const phrase = (q, me, name) => q.t.replace(/\{([^|}]*)\|([^}]*)\}/g, (_, a, b) => (me ? a : b)).replace(/\bN\b/g, () => name).replace(/^./, (c) => c.toUpperCase());
-export const mark = (t) => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 46656; return h.toString(36).padStart(3, "0"); };
+// La phrase telle qu'on la lit, la même pour tous : N devient le prénom du joueur dont on parle, jamais celui qui répond.
+export const phrase = (q, name) => q.t.replace(/\bN\b/g, () => name);
+export const mark = (t) => { let h = 7; for (const c of t) h = (h * 41 + c.charCodeAt(0)) % 46656; return h.toString(36).padStart(3, "0"); };
 const seen = (used, t) => { const m = mark(t); for (let i = 0; i < used.length; i += 3) if (used.startsWith(m, i)) return true; return false; };
 
-// On alterne : jamais deux fois de suite le même genre (vraie réponse, avis, perso), ni un thème vu dans les trois dernières.
+// Surtout des questions concrètes, avec une vraie réponse : environ sept sur dix. Un avis ou une question sur un autre joueur est toujours suivi d'une question concrète.
+// Jamais un thème vu dans les trois dernières.
 export function drawQuestion(st, rand, { all = false } = {}) {
-  const ok = (q) => (st.opts.piment || !q.x) && (!all || q.kind !== "toi"), last = st.recent || [];
+  const ok = (q) => (st.opts.piment || !q.x) && (!all || q.kind !== "autre"), last = st.recent || [];
   let pool = ALL.filter((q) => ok(q) && !seen(st.used, q.t));
   if (pool.length < 12) { st.used = st.used.slice(-60); pool = ALL.filter((q) => ok(q) && !seen(st.used, q.t)); }
-  const themes = last.map((x) => x.theme), kind = last.length ? last.at(-1).kind : null;
-  const kinds = ["vrai", "vrai", "vrai", "toi", "toi", "avis", "avis"].filter((k) => k !== kind && !(all && k === "toi")), k = kinds[Math.floor(rand() * kinds.length)];
+  const themes = last.map((x) => x.theme), x = last.length && last.at(-1).kind === "vrai" ? rand() : 1, k = x < 0.24 && !all ? "autre" : x < 0.42 ? "avis" : "vrai";
   let best = pool.filter((q) => q.kind === k && !themes.includes(q.theme));
   if (!best.length) best = pool.filter((q) => !themes.includes(q.theme));
   if (!best.length) best = pool;
-  const by = [...new Set(best.map((q) => q.theme))], th = by[Math.floor(rand() * by.length)], l = best.filter((q) => q.theme === th); // le thème d'abord : les petits thèmes sortent autant que les gros
-  // avec piment, une question coquine sur quatre environ
-  const hot = l.filter((q) => q.x), q = hot.length && rand() < 0.35 ? hot[Math.floor(rand() * hot.length)] : l[Math.floor(rand() * l.length)];
+  // avec piment, une ou deux questions coquines par partie
+  const hot = best.filter((q) => q.x), q = any(hot.length && rand() < 0.2 ? hot : best, rand);
   st.used = (st.used + mark(q.t)).slice(-1500); st.recent = [...last, { theme: q.theme, kind: q.kind }].slice(-3);
   return q;
 }
@@ -107,9 +106,13 @@ const any = (l, rand) => l[Math.floor(rand() * l.length)];
 const remaining = (st, on) => here(st, on).reduce((s, u) => s + Math.max(0, st.laps - (st.turns[u] || 0)), 0);
 
 // ---------- une question ----------
+function draw(st, env) { // st.about : le joueur dont parle la question. Il connaît la vraie réponse, et doit deviner ce que l'autre imagine
+  st.q = drawQuestion(st, env.rand, { all: st.kind !== "turn" });
+  const l = st.guess.filter((u) => u !== st.about); st.about = st.q.kind === "autre" ? any(l.length ? l : st.guess, env.rand) : null;
+}
 function ask(st, env, kind, esprit, guess) {
   st.rid = (st.rid || 0) + 1; st.phase = "play"; st.kind = kind; st.esprit = esprit; st.guess = guess; st.sealed = {}; st.swap = false; st.late = false; st.res = null;
-  st.q = drawQuestion(st, env.rand, { all: !esprit });
+  draw(st, env);
   st.start = env.now + env.intro; st.deadline = st.start + st.opts.time * 1000;
   if (kind !== "tie") st.no++;
   st.total = st.no + (kind === "turn" ? remaining(st, env.online) : 0); // les passages qui restent, et la dernière question
@@ -148,7 +151,7 @@ function reveal(st, env) {
   if (st.kind === "turn") st.turns[st.esprit]++;
   st.res = { target, list, none: st.guess.filter((u) => !(u in st.sealed)) };
   st.phase = "reveal"; st.at = env.now; st.deadline = 0;
-  st.log.push({ t: st.q.t, u: st.q.u, y: st.q.y, r: st.q.r, v: st.q.v, e: st.esprit, kind: st.kind, n: target, l: list });
+  st.log.push({ t: st.q.t, u: st.q.u, y: st.q.y, r: st.q.r, v: st.q.v, a: st.about, e: st.esprit, kind: st.kind, n: target, l: list });
 }
 const enough = (st) => (st.esprit ? st.esprit in st.sealed : Object.keys(st.sealed).length > 1);
 
@@ -189,7 +192,7 @@ export function apply(st, env, u, a) {
     }
     case "swap": // une seule fois, et seulement la personne concernée : la question la gêne, on en tire une autre
       if (stale || st.phase !== "play" || u !== st.esprit || st.swap || st.esprit in st.sealed) return false;
-      st.q = drawQuestion(st, env.rand); st.swap = true; st.sealed = {}; st.rid++; st.start = env.now; st.deadline = env.now + st.opts.time * 1000; return true;
+      draw(st, env); st.swap = true; st.sealed = {}; st.rid++; st.start = env.now; st.deadline = env.now + st.opts.time * 1000; return true;
     case "skip": // passer une question bloquée
       if (stale || !boss || st.phase !== "play") return false;
       if (enough(st)) reveal(st, env); else giveUp(st, env);

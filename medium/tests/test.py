@@ -55,13 +55,14 @@ ENGINE = r"""async () => {
   // les questions
   const marks = E.ALL.map((q) => E.mark(q.t)); ok(new Set(marks).size === marks.length, 'même marque : ' + E.ALL.filter((q, i) => marks.indexOf(marks[i]) !== i).map((q) => q.t).join(' | '));
   for (const q of E.ALL) {
-    const me = E.phrase(q, true, 'Maxime'), el = E.phrase(q, false, 'Maxime');
-    ok(/\?$/.test(me) && !/[{}|~]/.test(me + el), 'phrase mal formée : ' + q.t); ok(q.kind !== 'toi' || (!/\bMaxime\b/.test(me) && /\bMaxime\b/.test(el)), 'prénom : ' + q.t); ok(q.kind === 'toi' || !/(?<!\p{L})(tu|ton|ta|tes|toi)(?!\p{L})/iu.test(me), 'tutoiement : ' + q.t);
-    ok(me.length <= 130 && el.length <= 130, 'trop longue : ' + el); ok(Number.isFinite(q.about) && q.about >= 0, 'réponse : ' + q.t); ok(q.u !== 'sur 100' || q.about <= 100, 'sur 100 : ' + q.t); ok(!q.y || (q.about > 0 && q.about < 2100), 'année : ' + q.t);
-    ok(!/enterre|enterrement|cercueil|cancer|h[oô]pital|cimeti|ton t[ée]l[ée]phone|tes contacts/i.test(me), 'sujet écarté : ' + q.t); ok(!/p[èe]re no[ëe]l/i.test(me) || !/exist/i.test(me + q.note), 'Père Noël : ' + q.t);
+    const el = E.phrase(q, 'Maxime'), about = q.kind === 'autre';
+    ok(/\?$/.test(el) && !/[{}|~]/.test(el), 'phrase mal formée : ' + q.t); ok(about === /\bMaxime\b/.test(el), 'prénom : ' + q.t); ok(!/(?<!\p{L})(tu|ton|ta|tes|toi)(?!\p{L})/iu.test(el), 'tutoiement : ' + q.t);
+    ok(!about || (!q.x && !/(?<!\p{L})(de|que) N\b/u.test(q.t) && !/(?<!\p{L})(il|elle|lui)(?!\p{L})/iu.test(q.t.replace(/faut-il/g, ''))), 'question sur un joueur : ' + q.t); ok(q.kind !== 'vrai' || Number.isFinite(q.v), 'vraie réponse : ' + q.t); // on ne sait pas si c'est il ou elle, ni si le prénom commence par une voyelle
+    ok(el.length <= 130, 'trop longue : ' + el); ok(Number.isFinite(q.about) && q.about >= 0, 'réponse : ' + q.t); ok(q.u !== 'sur 100' || q.about <= 100, 'sur 100 : ' + q.t); ok(!q.y || (q.about > 0 && q.about < 2100), 'année : ' + q.t);
+    ok(!/enterre|enterrement|cercueil|cancer|h[oô]pital|cimeti|ton t[ée]l[ée]phone|tes contacts/i.test(el), 'sujet écarté : ' + q.t); ok(!/p[èe]re no[ëe]l/i.test(el) || !/exist/i.test(el + q.note), 'Père Noël : ' + q.t);
   }
   // 800 parties complètes, de 3 à 12, avec des oublis, des départs, des arrivées et des changements de question
-  const stat = { parties: 0, questions: 0, départages: 0, 'questions changées': 0, 'jamais répondu': 0 }, first = {};
+  const stat = { parties: 0, questions: 0, départages: 0, 'questions changées': 0, 'jamais répondu': 0, 'sur un joueur': 0 }, first = {};
   for (let n = 0; n < 800; n++) {
     const N = 3 + (n % 10), ids = 'abcdefghijkl'.slice(0, N).split(''), on = new Set(ids), wild = n % 4 === 0, st = E.newRoom();
     const env = { boss: (u) => u === 'a' || u === 'tv', tv: (u) => u === 'tv', now: 1000, intro: 3400, rand: R, online: (u) => on.has(u) }, go = (u, a) => E.apply(st, env, u, { rid: st.rid, ...a });
@@ -69,7 +70,7 @@ ENGINE = r"""async () => {
     ok(!go('b', { t: 'opts', time: 60 }) && !go('b', { t: 'start' }), 'réglage ou lancement par un autre'); if (n % 5 === 0) go('a', { t: 'opts', piment: true });
     ok(go('a', { t: 'start' }), 'lancement'); const laps = E.lapsFor(N), asked = [], order = []; let k = 0, guests = 0, pts = 0; stat.parties++;
     while (st.phase !== 'end' && k++ < 400) {
-      ok(st.phase === 'play', 'phase ' + st.phase); stat.questions++; if (st.kind === 'tie') stat.départages++; asked.push(E.mark(st.q.t)); ok(st.opts.piment || !st.q.x, 'piment non demandé'); ok(st.kind !== 'all' || st.q.kind !== 'toi', 'question perso pour tout le monde');
+      ok(st.phase === 'play', 'phase ' + st.phase); stat.questions++; if (st.kind === 'tie') stat.départages++; asked.push(E.mark(st.q.t)); ok(st.opts.piment || !st.q.x, 'piment non demandé'); ok(st.q.kind === 'autre' ? st.kind === 'turn' && st.guess.includes(st.about) && st.about !== st.esprit : st.about === null, 'de qui parle la question'); if (st.q.kind === 'autre') stat['sur un joueur']++;
       ok(!st.guess.includes(st.esprit) && new Set(st.guess).size === st.guess.length, 'qui devine'); if (st.kind === 'turn') order.push(st.esprit); if (st.kind === 'all') ok(st.esprit === null && st.guess.length >= 2, 'dernière question');
       if (st.kind === 'turn' && !wild) eq([st.no, st.total], [order.length, N * laps + 1], 'numéro de question');
       if (R() < 0.1 && st.kind === 'turn') { const g = st.guess[0], t = st.q.t; go(g, { t: 'answer', n: '5' }); ok(!go(g, { t: 'swap' }), 'question changée par un autre'); ok(go(st.esprit, { t: 'swap' }) && st.q.t !== t && !Object.keys(st.sealed).length, 'question changée'); ok(!go(st.esprit, { t: 'swap' }), 'changée deux fois'); stat['questions changées']++; }
@@ -91,8 +92,9 @@ ENGINE = r"""async () => {
   }
   { // en jouant 20 parties de suite avec le même groupe : combien de questions avant une redite, et le mélange des genres
     const st = E.newRoom(), genres = {}, th = {}; let redite = 0; const seen = new Set();
-    for (let i = 0; i < 400; i++) { const last = (st.recent || []).at(-1), q = E.drawQuestion(st, R); if (!redite && seen.has(q.t)) redite = i; seen.add(q.t); genres[q.kind] = (genres[q.kind] || 0) + 1; th[q.theme] = (th[q.theme] || 0) + 1; if (i < 200) ok(!last || last.theme !== q.theme, 'même thème deux fois de suite'); }
-    ok(redite > 230, 'redite trop tôt : ' + redite); stat['questions avant une redite'] = redite; stat.genres = genres; ok(Object.keys(first).length > 8, 'le premier sur la sellette est toujours le même');
+    for (let i = 0; i < 400; i++) { const last = (st.recent || []).at(-1), q = E.drawQuestion(st, R); if (!redite && seen.has(q.t)) redite = i; seen.add(q.t); genres[q.kind] = (genres[q.kind] || 0) + 1; th[q.theme] = (th[q.theme] || 0) + 1; if (i < 200) ok(!last || (last.theme !== q.theme && (last.kind === 'vrai' || q.kind === 'vrai')), 'même thème, ou deux questions sans vraie réponse de suite'); if (i === 199) stat['part de concret'] = Math.round(genres.vrai / 2); }
+    ok(stat['part de concret'] >= 60 && stat['part de concret'] <= 82, 'mélange : ' + stat['part de concret']);
+    ok(!redite || redite > 230, 'redite trop tôt : ' + redite); stat['questions avant une redite'] = redite || 'plus de 400'; stat.genres = genres; ok(Object.keys(first).length > 8, 'le premier sur la sellette est toujours le même');
   }
   // les sons : tous audibles, aucun saturé
   const A = await import('./js/sound.js'), son = {};
@@ -181,7 +183,7 @@ with sync_playwright() as p:
         for n, w, h in sizes: tv.set_viewport_size({"width": w, "height": h}); tv.wait_for_timeout(120); b = tv.evaluate(FIT); n == "vieille" and shot(tv, "26-tv-" + n); assert not b, f"révélation à 12, télé {n} : {b[:5]}"
         for q in P.values(): q.goto(q.url + "&rapide"); q.wait_for_selector("#game:not([hidden])")
         print("télé : 12 joueurs, tirage, suspense, révélation sur 5 tailles d'écran : ok"); nxt(a, code)
-        long = tv.evaluate("async () => { const E = await import('./js/engine.js'); const l = E.ALL.map((q) => E.phrase(q, false, 'Marie-Capucine')).sort((a, b) => b.length - a.length); return [[0, 62], [62, 92], [92, 999]].flatMap(([a, b]) => l.filter((x) => x.length >= a && x.length < b).slice(0, 25)); }")
+        long = tv.evaluate("async () => { const E = await import('./js/engine.js'); const l = E.ALL.map((q) => E.phrase(q, 'Marie-Capucine')).sort((a, b) => b.length - a.length); return [[0, 62], [62, 92], [92, 999]].flatMap(([a, b]) => l.filter((x) => x.length >= a && x.length < b).slice(0, 25)); }")
         tv.wait_for_selector("#intro", state="hidden")
         for n, w, h in sizes:
             tv.set_viewport_size({"width": w, "height": h}); tv.wait_for_timeout(100)
@@ -239,11 +241,11 @@ with sync_playwright() as p:
             for k in (1, 2): q.click(f"[data-page='{k}']"); shot(q, f"1-regles-{n}-{k + 1}") if n == "moyen" else 0
             inview(q, "#dlg .row:last-child .btn", "règles " + n) if n != "couche" else None; q.click("#dlg [data-do=close]"); q.click("#btn-tele"); assert "facultatif" in q.inner_text("#dlg-in"), "la télé doit être annoncée facultative"; shot(q, "1-tele-" + n) if n == "moyen" else 0; q.context.close()
         c, code, P = table(["Marie-Capucine", "Jean-Christophe"[:14], "Maximilienne"]); a = P["Marie-Capucine"]; a.click("[data-do=start]"); wait(P, "play"); s = state(a, code); m = P[who(P, s["guess"][0])]; e = P[who(P, s["esprit"])]
-        L = "async (moi) => { const E = await import('./js/engine.js'); return E.ALL.map((q) => [E.phrase(q, moi, 'Marie-Capucine'), q.u, !!q.y]); }"
+        L = "async () => { const E = await import('./js/engine.js'); return E.ALL.map((q) => [E.phrase(q, 'Marie-Capucine'), q.u, !!q.y]); }"
         FITQ = """([l, H]) => { const q = document.querySelector('.q'), b = document.querySelector('#ans .btn'), u = document.querySelector('.box span') || document.querySelector('.box').appendChild(document.createElement('span')), bad = []; for (const [t, un] of l) { q.textContent = t; u.textContent = un; q.className = 'q ' + (t.length < 62 ? 'l1' : t.length < 92 ? 'l2' : 'l3'); const r = b.getBoundingClientRect(), i = document.querySelector('#n').getBoundingClientRect(); if (r.bottom > H || i.width < 120 || document.documentElement.scrollWidth > innerWidth) bad.push(t + ' ' + Math.round(r.bottom) + ' ' + Math.round(i.width)); } const w = l.reduce((x, y) => (y[0].length > x[0].length ? y : x)); q.textContent = w[0]; return bad; }"""
         for n, w, h in [("mini", 320, 568), ("se", 375, 667)]:
-            for lab, pg, moi in (("medium", m, False), ("esprit", e, True)):
-                pg.set_viewport_size({"width": w, "height": h}); l = pg.evaluate(L, moi); b = pg.evaluate(FITQ, [l, h]); shot(pg, f"4-longue-{lab}-{n}"); assert not b, f"{lab} {n} : {len(b)} questions ne tiennent pas : {b[:4]}"
+            for lab, pg in (("medium", m), ("esprit", e)):
+                pg.set_viewport_size({"width": w, "height": h}); l = pg.evaluate(L); b = pg.evaluate(FITQ, [l, h]); shot(pg, f"4-longue-{lab}-{n}"); assert not b, f"{lab} {n} : {len(b)} questions ne tiennent pas : {b[:4]}"
         print(f"les {len(l)} questions tiennent sur un petit téléphone, question, case et bouton : ok")
         # iPhone : le clavier recouvre la page (hauteur visible 300, décalée de 0 ou de 250). La question, la case et le bouton restent visibles
         for off in (0, 250):

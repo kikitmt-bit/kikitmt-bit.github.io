@@ -33,8 +33,8 @@ const names = (l) => { const n = l.map(name); return n.length > 1 ? n.slice(0, -
 const face = (u, o) => head(st.face[u] ?? 0, o);
 const sfx = (n, x) => { if (TELE || !hasTv()) play(n, x); }; // avec une télé, c'est elle qui fait les bruits
 const isMe = () => !!st && st.esprit === uid(), plays = () => E.answerers(st).includes(uid());
-const ph = (g, me, u) => E.phrase({ t: esc(g.t) }, me, u ? name(u) : "").replace(/[^\s<>]+-(?:t-)?(?:tu|il|elle|on|ils|elles)(?=[\s,?])/g, '<span class="nb">$&</span>'); // « y a-t-il » ne se coupe pas
-const q = () => st.q, asked = () => ph(st.q, isMe() || !st.esprit, st.esprit);
+const ph = (g, u) => E.phrase({ t: esc(g.t) }, u ? name(u) : "").replace(/[^\s<>]+-(?:t-)?(?:tu|il|elle|on|ils|elles)(?=[\s,?])/g, '<span class="nb">$&</span>'); // « y a-t-il » ne se coupe pas
+const q = () => st.q, asked = () => ph(st.q, st.about);
 
 // ---------- connexion ----------
 function connect() { return (ready ??= import(LOCAL ? "./localnet.js" : "./net.js").then(async (m) => { await m.init(); net = m; }).catch((e) => { ready = null; throw e; })); }
@@ -237,7 +237,7 @@ function drawPlay() {
     put("#g-bar", nudge(wait)); return;
   }
   const hd = me ? `<h2 class="who">C'est toi, <b>${name(uid())} !</b></h2>` : title();
-  const tip = me ? (st.kind === "tie" ? "Réponds sincèrement : tu vas les départager." : "Réponds ce que tu penses vraiment. Les autres cherchent ton nombre.") : st.kind === "all" ? "Vise le milieu de toutes les réponses. Les plus proches marquent double." : st.esprit ? `Pas la bonne réponse : le nombre que <b>${name(st.esprit)}</b> va écrire.` : "Vise le milieu de vos réponses.";
+  const tip = me ? (st.kind === "tie" ? "Réponds sincèrement : tu vas les départager." : "Réponds ce que tu penses vraiment. Les autres cherchent ton nombre.") : st.kind === "all" ? "Vise le milieu de toutes les réponses. Les plus proches marquent double." : !st.esprit ? "Vise le milieu de vos réponses." : st.about === uid() ? `Toi, tu sais. Mais quel nombre va écrire <b>${name(st.esprit)}</b> ?` : st.q.v == null ? `Écris le nombre que <b>${name(st.esprit)}</b> va écrire.` : `Même si tu connais la réponse, écris le nombre que <b>${name(st.esprit)}</b> va écrire.`;
   const top = `<div class="phone-q"><div class="ttl">${st.esprit ? face(st.esprit) : ""}${hd}</div>${text}`;
   let body;
   if (!p) body = `<p class="tip">${st.kind === "tie" ? `${names(st.guess)} jouent pour la première place.` : "Tu joues à la prochaine question."}</p>${ticks()}`;
@@ -266,11 +266,11 @@ function row(x, i, shown) {
 }
 function drawReveal() {
   const r = st.res, n = r.list.length, see = (i) => i >= n - rv.n, target = E.show(r.target, st.q), who = st.esprit ? name(st.esprit) : st.kind === "all" ? "Tout le monde" : "Le milieu";
-  const truth = st.q.v == null ? "" : `<p class="truth ${rv.done ? "in" : ""}">En vrai : <b>${E.show(st.q.v, st.q)}</b>${st.q.note ? `<small>${esc(st.q.note)}</small>` : ""}</p>`;
+  const n0 = st.about && !E.isBot(st, st.about) ? name(st.about) : "", truth = st.q.v == null ? (n0 ? `<p class="truth ${rv.done ? "in" : ""}">${st.q.live ? `On vérifie ? <b>À toi, ${n0} !</b>` : `Et en vrai, <b>${n0} ?</b>`}</p>` : "") : `<p class="truth ${rv.done ? "in" : ""}">En vrai : <b>${E.show(st.q.v, st.q)}</b>${st.q.note ? `<small>${esc(st.q.note)}</small>` : ""}</p>`;
   const list = `<ol class="answers n${n}" style="--n:${Math.max(n, 1)};--h:${Math.ceil(n / 2)}">${r.list.map((x, i) => row(x, i, see(i))).join("")}</ol>${r.none.length ? `<p class="none">${names(r.none)} : pas de réponse à temps.</p>` : ""}${n ? "" : `<p class="none">Personne n'a tenté sa chance.</p>`}`;
   const hd = st.esprit ? face(st.esprit, { cls: "big", center: `<text x="172" y="232" text-anchor="middle" class="qm">${rv.target ? "!" : "?"}</text>` }) : `<div class="crowd">${st.guess.map((u) => face(u)).join("")}</div>`;
   const mind = `<div class="mind ${rv.target ? "on" : ""}">${hd}<p class="thought ${target.length > 15 ? "long" : target.length > 11 ? "mid" : ""}"><span>${st.esprit ? `${who} a répondu` : "Le milieu de vos réponses"}</span><b>${rv.target ? target : "…"}</b></p></div>`;
-  const text = `<p class="q small">${ph(st.q, false, st.esprit)}</p>`;
+  const text = `<p class="q small">${asked()}</p>`;
   const board = `<ol class="board ${rv.done ? "in" : ""}">${E.ranking(st).map((x) => `<li class="${x.u === uid() ? "me" : ""}"><i>${x.k + 1}</i>${name(x.u)}<b>${rv.done ? x.p : ""}</b></li>`).join("")}</ol>`;
   put("#g-main", TELE ? `<div class="r">${text}</div><div class="tv-q">${list}${truth}</div><div class="tv-h">${mind}</div>${board}` : `<div class="phone-r m${n}">${text}${mind}${list}${truth}${board}</div>`);
   const last = st.kind !== "turn", can = isBoss() || isMe();
@@ -279,7 +279,7 @@ function drawReveal() {
 
 function drawEnd() {
   const l = E.ranking(st), w = st.win, one = w.length === 1, champ = w.includes(uid());
-  const about = (a) => `<small>${ph(a.g, false, a.g.e)}</small>`;
+  const about = (a) => `<small>${ph(a.g, a.g.a)}</small>`;
   const prize = E.awards(st).map((a) => a.id === "lien" ? `<li><span class="duo">${face(a.u)}${face(a.v)}</span><p><b>La connexion</b>${name(a.u)} a lu dans la tête de ${name(a.v)} : ${E.show(a.n, a.g)}${a.n === a.m ? ", pile son nombre" : ` contre ${E.show(a.m, a.g)}`}.${about(a)}</p></li>`
     : a.id === "mystere" ? `<li><span class="duo">${face(a.u)}</span><p><b>Le grand mystère</b>Personne n'a vu venir la réponse de ${name(a.u)} : ${E.show(a.n, a.g)}.${about(a)}</p></li>`
     : `<li><span class="duo">${face(a.u)}</span><p><b>Le puits de science</b>${name(a.u)} savait : ${E.show(a.n, a.g)}, en vrai ${E.show(a.g.v, a.g)}.${about(a)}</p></li>`).join("");
@@ -289,7 +289,7 @@ function drawEnd() {
     ${prize ? `<ul class="prizes">${prize}</ul>` : ""}${TELE ? "" : `<details><summary>Revoir les questions</summary>${played()}</details>`}</div>`);
   put("#g-bar", isBoss() ? `<button class="btn ghost" data-do="lobby">Salon</button><button class="btn" data-do="again">Rejouer</button>` : `<p><b>${name(boss())}</b> peut relancer une partie.</p>`);
 }
-const played = () => `<ul class="hist">${st.log.map((g) => `<li><b>${ph(g, false, g.e)}</b><span>${g.e ? name(g.e) : "Le milieu"} : ${E.show(g.n, g)}${g.v != null ? ` (en vrai ${E.show(g.v, g)})` : ""}. ${g.l.map((x) => `${name(x.u)} ${E.show(x.n, g)}`).join(", ")}</span></li>`).join("")}</ul>`;
+const played = () => `<ul class="hist">${st.log.map((g) => `<li><b>${ph(g, g.a)}</b><span>${g.e ? name(g.e) : "Le milieu"} : ${E.show(g.n, g)}${g.v != null ? ` (en vrai ${E.show(g.v, g)})` : ""}. ${g.l.map((x) => `${name(x.u)} ${E.show(x.n, g)}`).join(", ")}</span></li>`).join("")}</ul>`;
 
 let lastSec = null;
 function drawTime() {
@@ -321,12 +321,12 @@ function rules(k = 0) {
     ["Que pense Maxime ?", `<div class="demo">${head(6, { center: `<text x="172" y="232" text-anchor="middle" class="qm">?</text>` })}</div>`,
       "On tire quelqu'un au sort, et une question dont la réponse est <b>un nombre</b>. Maxime écrit en secret sa réponse la plus sincère."],
     ["Pas la bonne réponse", `<div class="demo two"><div>${head(1)}${bub("20 000 francs ?")}</div><div>${head(6)}${bub("31 000 francs", "dark")}</div></div>`,
-      "En même temps, tous les autres écrivent <b>le nombre que Maxime va répondre</b>. Peu importe la vérité : il faut lire dans sa tête."],
+      "Tous les autres écrivent <b>le nombre que Maxime va répondre</b>. Tu connais la vraie réponse ? Alors devine de combien Maxime va se tromper."],
     ["Le plus proche marque", `<div class="demo"><table><tr><th>Joueurs</th><th>1er</th><th>2e</th><th>3e</th></tr><tr><td>3 ou 4</td><td>3</td><td></td><td></td></tr><tr><td>5 ou 6</td><td>3</td><td>2</td><td></td></tr><tr><td>7 à 12</td><td>3</td><td>2</td><td>1</td></tr></table></div>`,
       "À égalité, mêmes points. La dernière question demande ce que pense <b>tout le monde</b> : visez le milieu de toutes les réponses, ça compte double."],
   ];
   page = Math.max(0, Math.min(pages.length - 1, k)); const [t, d, x] = pages[page], last = page === pages.length - 1;
-  dialog(`<div class="pg">${d}<h2>${t}</h2><p>${x}</p></div>${last ? `<details><summary>Les petits détails</summary><p><b>Une question te gêne ?</b> Quand c'est ton tour, tu peux en changer une fois.</p><p><b>Combien de tours ?</b> À 3, chacun passe trois fois. De 4 à 6, deux fois. À partir de 7, une fois.</p><p><b>Nombres géants :</b> pour le Big Bang ou le poids de la Terre, on compare en nombre de fois : 10 fois trop ou 10 fois trop peu, c'est pareil.</p><p><b>Égalité à la fin :</b> une question de plus pour départager.</p></details>` : ""}
+  dialog(`<div class="pg">${d}<h2>${t}</h2><p>${x}</p></div>${last ? `<details><summary>Les petits détails</summary><p><b>Une question te gêne ?</b> Quand c'est ton tour, tu peux en changer une fois.</p><p><b>Combien de tours ?</b> À 3, chacun passe trois fois. De 4 à 6, deux fois. À partir de 7, une fois.</p><p><b>Nombres géants :</b> pour le Big Bang ou les baguettes mangées en France, on compare en nombre de fois : 10 fois trop ou 10 fois trop peu, c'est pareil.</p><p><b>Égalité à la fin :</b> une question de plus pour départager.</p></details>` : ""}
   <div class="dots" aria-label="Page ${page + 1} sur ${pages.length}">${pages.map((_, i) => `<i class="${i === page ? "on" : ""}"></i>`).join("")}</div>
   <div class="row">${page ? `<button class="btn ghost" data-page="${page - 1}">Retour</button>` : `<button class="btn ghost" data-do="close">Fermer</button>`}${last ? `<button class="btn" data-do="close">C'est compris</button>` : `<button class="btn" data-page="${page + 1}">Suivant</button>`}</div>`);
 }

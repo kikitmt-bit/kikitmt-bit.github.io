@@ -11,9 +11,10 @@ En ligne : https://kikitmt-bit.github.io/medium/ (grand écran, facultatif : `/t
 - Chacun passe trois fois à 3 joueurs, deux fois de 4 à 6, une fois à partir de 7. Personne ne repasse avant que tout le monde soit passé.
 - Dernière question, « Que pense tout le monde ? » : on vise le milieu (la médiane) de toutes les réponses, points doublés. Égalité à la fin : une question pour départager.
 - La personne sur la sellette peut changer de question une fois.
+- Sept questions sur dix sont concrètes, avec une vraie réponse : celui qui la connaît doit deviner de combien l'autre va se tromper. Une ou deux par partie parlent d'un joueur (« Combien de crêpes peut manger Joséphine ? »), et c'est toujours quelqu'un d'autre qui répond.
 
 ## Les fichiers
-- `js/questions.js` : les 290 questions, par thème. `~` devant un nombre : pas de vraie réponse, juste un ordre de grandeur pour les robots. `{lécherais-tu|N lécherait}` : la version lue par la personne, puis celle des autres (`N` = son prénom). `x` : seulement avec « Avec piment ». `r` : nombre géant, on compare en nombre de fois. `a` : une année.
+- `js/questions.js` : les 439 questions, par thème. `~` devant un nombre : pas de vraie réponse, juste un ordre de grandeur pour les robots. `N` : un joueur tiré au sort, jamais celui qui répond. `t` : on peut vérifier sur place, le jeu le propose à la révélation. `x` : seulement avec « Avec piment ». `r` : nombre géant, on compare en nombre de fois. `a` : une année.
 - `js/engine.js` : les règles, sans affichage ni réseau. `js/host.js` : l'arbitre ; un seul appareil applique les règles, un autre prend le relais s'il disparaît.
 - `js/net.js` : la synchronisation Firebase, sur la même base que les autres jeux de la famille. `js/localnet.js` : le même réseau dans un seul navigateur, pour tester (`?local=Nom`, et `&rapide` pour passer les animations).
 - `js/main.js`, `css/style.css` : les écrans. `js/heads.js` : les douze têtes. `js/sound.js` : les sons et la musique, fabriqués par le navigateur.
