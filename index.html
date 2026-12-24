@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>On joue à quoi ?</title>
+<meta name="description" content="Quatre jeux de soirée à jouer en famille ou entre amis, sur téléphone, tablette ou télé. Rien à installer.">
+<meta property="og:title" content="On joue à quoi ?">
+<meta property="og:description" content="Quatre jeux de soirée, sur téléphone, tablette ou télé. Rien à installer.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kikitmt-bit.github.io/">
+<meta property="og:image" content="https://kikitmt-bit.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1D1430">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:#1D1430;color:#fff;font:500 17px/1.35 Rubik,system-ui,sans-serif;display:flex;flex-direction:column}
+header{padding:max(14px,env(safe-area-inset-top)) 18px 14px}
+h1{font-weight:900;font-size:clamp(30px,8.6vw,40px);line-height:1.05}
+main{flex:1;display:grid}
+article{background:var(--f);color:var(--e);padding-bottom:18px}
+article a{color:inherit}
+article>a{display:block}
+img{display:block;width:100%;height:auto;aspect-ratio:1200/630}
+.t{padding:14px 18px 0;display:grid;gap:12px}
+h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+b{font-weight:900}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{min-height:50px;padding:10px 18px;border-radius:14px;display:inline-flex;align-items:center;font-weight:700;text-decoration:none;border:3px solid var(--e)}
+nav a:first-child{background:var(--e);color:var(--f);font-weight:900;font-size:19px;padding-inline:28px}
+nav a:active{transform:scale(.97)}
+:focus-visible{outline:5px solid #fff;outline-offset:3px;box-shadow:0 0 0 10px #1D1430;border-radius:14px}
+@media (min-width:700px){main{grid-template-columns:1fr 1fr}.t{padding-inline:26px}article{padding-bottom:26px;display:grid;align-content:center}}
+@media (min-width:1000px) and (orientation:landscape){
+  body{height:100vh;font-size:clamp(17px,1.45vw,30px)}header{padding:1.6vh 2.4vw}h1{font-size:clamp(30px,3.2vw,64px)}
+  main{grid-template-rows:1fr 1fr}article{padding:0;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}.t{padding:0 1.6vw 0 .6vw;gap:1.8vh}
+  nav a{font-size:.95em;min-height:2.7em;padding:.4em .9em}nav a:first-child{font-size:1.15em;padding-inline:1.5em}
+}
+</style>
+</head>
+<body>
+<header><h1>On joue à quoi ?</h1></header>
+<main>
+  <article style="--f:#0F7480;--e:#FFF9EC">
+    <a href="pifometre/" tabindex="-1" aria-hidden="true"><img src="img/pifometre.jpg" width="1200" height="630" alt=""></a>
+    <div class="t"><h2>Le Pifomètre</h2><p><b>À partir de 2, un seul téléphone.</b> Le médium donne un indice, les autres tournent la roue.</p>
+    <nav><a href="pifometre/" aria-label="Jouer au Pifomètre">Jouer</a><a href="pifometre/tv/" aria-label="Le Pifomètre sur la télé">Sur la télé</a></nav></div>
+  </article>
+  <article style="--f:#9ADCF7;--e:#22203A">
+    <a href="pile-pareil/" tabindex="-1" aria-hidden="true"><img src="img/pile-pareil.jpg" width="1200" height="630" alt=""></a>
+    <div class="t"><h2>Pile Pareil</h2><p><b>De 2 à 12, un téléphone chacun</b> ou un seul écran pour tous.</p>
+    <nav><a href="pile-pareil/" aria-label="Jouer à Pile Pareil">Jouer</a><a href="pile-pareil/tv/" aria-label="Pile Pareil sur la télé">Sur la télé</a><a href="pile-pareil/?solo" aria-label="Pile Pareil sur un seul écran">Un seul écran</a></nav></div>
+  </article>
+  <article style="--f:#FFC72C;--e:#1B1530">
+    <a href="mots-louches/" tabindex="-1" aria-hidden="true"><img src="img/mots-louches.jpg" width="1200" height="630" alt=""></a>
+    <div class="t"><h2>Mots Louches</h2><p><b>À partir de 2, un téléphone chacun.</b> Un mot, un chiffre, et surtout ne réveillez pas Mémé.</p>
+    <nav><a href="mots-louches/" aria-label="Jouer à Mots Louches">Jouer</a><a href="mots-louches/tv/" aria-label="Mots Louches sur la télé">Sur la télé</a></nav></div>
+  </article>
+  <article style="--f:#D9C6A0;--e:#2A1A10">
+    <a href="le-siecle-noir/" tabindex="-1" aria-hidden="true"><img src="img/le-siecle-noir.jpg" width="1200" height="630" alt=""></a>
+    <div class="t"><h2>Le Siècle Noir</h2><p><b>De 2 à 4, un écran chacun.</b> Conquêtes et trahisons, en une demi-heure environ.</p>
+    <nav><a href="le-siecle-noir/" aria-label="Jouer au Siècle Noir">Jouer</a></nav></div>
+  </article>
+</main>
+</body>
+</html>
