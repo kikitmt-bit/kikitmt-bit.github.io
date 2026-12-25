@@ -1,13 +1,13 @@
 """Teste tout dans Chrome, sans toucher à Firebase. Captures dans tests/captures/.
 Usage : python tests/test.py               (toutes les parties, trois à la fois)
-        python tests/test.py moteur tele   (seulement celles-là : moteur, partie, tele, telefin, reprise, bots, ecrans)"""
+        python tests/test.py moteur tele   (seulement celles-là : moteur, partie, duo, tele, telefin, reprise, bots, ecrans)"""
 import functools, http.server, os, re, subprocess, sys, threading, time
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "tests" / "captures"; OUT.mkdir(exist_ok=True)
-PARTS = ["telefin", "tele", "partie", "reprise", "bots", "ecrans", "moteur"]  # les plus longues d'abord
+PARTS = ["telefin", "tele", "partie", "duo", "reprise", "bots", "ecrans", "moteur"]  # les plus longues d'abord
 
 if len(sys.argv) != 2:  # chaque partie dans son propre processus, trois à la fois
     from concurrent.futures import ThreadPoolExecutor
@@ -90,6 +90,29 @@ ENGINE = r"""async () => {
     const top = Math.max(...Object.values(st.pts)); ok(st.win.length && st.win.every((u) => st.pts[u] === top), 'gagnant'); ok(Array.isArray(E.awards(st)), 'prix'); ok(JSON.stringify(st).length < 30000, 'état trop lourd : ' + JSON.stringify(st).length);
     const u0 = st.used; ok(go('a', { t: 'start' }) && st.gid === 2 && st.used.startsWith(u0.slice(-1200).slice(0, 30)) | 1 && Object.values(st.pts).every((p) => !p), 'revanche');
   }
+  { // à deux : l'écart, puis 200 parties entières
+    const n = (a, b, q = {}) => E.near(q, a, b);
+    eq([n(100, 100), n(100, 109), n(100, 130), n(100, 190), n(100, 250), n(0, 0), n(3, 4), n(0, 1), n(1, 3)], [3, 3, 2, 1, 0, 3, 2, 2, 0], 'écart à deux'); eq([n(1960, 1961, { y: true }), n(1960, 1965, { y: true }), n(1960, 1972, { y: true }), n(1960, 1980, { y: true })], [3, 2, 1, 0], 'écart, années');
+    eq([n(50, 53, { u: 'sur 100' }), n(50, 60, { u: 'sur 100' }), n(50, 70, { u: 'sur 100' }), n(50, 80, { u: 'sur 100' })], [3, 2, 1, 0], 'écart, sur 100'); eq([n(1e6, 1.4e6, { r: true }), n(1e6, 3e6, { r: true }), n(1e6, 9e6, { r: true }), n(1e6, 2e7, { r: true })], [3, 2, 1, 0], 'écart, nombres géants');
+    for (const [a, b] of [[7, 90], [0, 4], [1, 2]]) eq(n(a, b), n(b, a), 'écart dans les deux sens');
+    let sum = 0;
+    for (let k = 0; k < 200; k++) {
+      const st = E.newRoom(), env = { boss: (u) => u === 'a', tv: () => false, now: 1000, intro: 0, rand: R, online: () => true }, go = (u, a) => E.apply(st, env, u, { rid: st.rid, ...a }), turns = { a: 0, b: 0 };
+      go('a', { t: 'hi' }); eq(E.startProblem(st, env.online), 'Il faut au moins 2 joueurs', 'seul'); ok(!go('a', { t: 'start' }), 'lancée seul'); go('b', { t: 'hi' }); go('a', { t: 'start' }); ok(st.duo, 'duo'); eq(st.total, 9, 'questions à deux'); let i = 0, pts = 0, before = null;
+      while (st.phase !== 'end' && i++ < 30) {
+        if (i === 4) go('c', { t: 'hi' }); ok(!E.answerers(st).includes('c') && !('c' in st.pts), 'un troisième entre dans un duo');
+        ok(st.kind === (i === 9 ? 'all' : 'turn'), 'genre à deux ' + st.kind); if (st.kind === 'turn') { turns[st.esprit]++; ok(i % 2 || st.esprit !== before, 'chacun son tour à deux'); before = st.esprit; } if (st.about) ok(st.about === st.guess[0], 'question sur l\'autre');
+        const x = st.q.about, y = R() < 0.3 ? x : Math.round(st.q.y ? x + 20 * (R() - 0.5) : Math.min(x * (0.6 + R()), 100)); go('a', { t: 'answer', n: String(x) }); go('b', { t: 'answer', n: String(y) });
+        ok(st.phase === 'reveal' && st.res.gain === E.near(st.q, x, y) * (st.kind === 'all' ? 2 : 1), 'points à deux'); pts += st.res.gain; eq(st.pts, { a: pts, b: pts }, 'un seul score'); ok(st.res.list.every((z) => !z.p), 'points de l\'un sans l\'autre'); ok(go(i % 2 ? 'a' : 'b', { t: 'next' }), 'suite à deux');
+      }
+      eq([i, turns], [9, { a: 4, b: 4 }], 'partie à deux'); ok(pts <= E.DUO_MAX && !Object.keys(st.wins).length, 'fin à deux'); sum += pts; go('a', { t: 'start' }); ok(!st.duo && st.total === 10, 'à trois, le vrai jeu revient');
+    }
+    stat['score moyen à deux'] = Math.round(sum / 200);
+  }
+  { // les questions de Noël restent à Noël
+    eq(['2026-11-30', '2026-12-01', '2026-12-25', '2027-01-06', '2027-01-07', '2027-07-14'].map((d) => E.isNoel(+new Date(d + 'T12:00'))), [false, true, true, true, false, false], 'saison de Noël');
+    const st = E.newRoom(); for (let i = 0; i < 600; i++) ok(E.drawQuestion(st, R, { noel: false }).theme !== 'noel', 'question de Noël en juillet');
+  }
   { // en jouant 20 parties de suite avec le même groupe : combien de questions avant une redite, et le mélange des genres
     const st = E.newRoom(), genres = {}, th = {}; let redite = 0; const seen = new Set();
     for (let i = 0; i < 400; i++) { const last = (st.recent || []).at(-1), q = E.drawQuestion(st, R); if (!redite && seen.has(q.t)) redite = i; seen.add(q.t); genres[q.kind] = (genres[q.kind] || 0) + 1; th[q.theme] = (th[q.theme] || 0) + 1; if (i < 200) ok(!last || (last.theme !== q.theme && (last.kind === 'vrai' || q.kind === 'vrai')), 'même thème, ou deux questions sans vraie réponse de suite'); if (i === 199) stat['part de concret'] = Math.round(genres.vrai / 2); }
@@ -119,7 +142,7 @@ with sync_playwright() as p:
         for q in P.values(): q.wait_for_function(f"document.querySelectorAll('#players li').length === {len(ns)}")
         return c, code, P
     def shot(pg, n): pg.wait_for_timeout(250); pg.screenshot(path=str(OUT / f"{n}.png"))
-    def fits(pg, what): assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{what} déborde en largeur"
+    def fits(pg, what): assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"{what} déborde en largeur : " + str(pg.evaluate("[...document.querySelectorAll('main:not([hidden]) *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map((e) => e.outerHTML.slice(0, 90))"))
     def inview(pg, sel, what):
         r = pg.locator(sel).first.bounding_box(); v = pg.viewport_size; assert r and r["y"] >= -1 and r["y"] + r["height"] <= v["height"] + 1, f"{what} hors de l'écran : {r} dans {v}"
     def state(pg, code): return pg.evaluate("c => JSON.parse(localStorage.getItem(`md-test:${c}/state`))", code)
@@ -170,6 +193,27 @@ with sync_playwright() as p:
         a.wait_for_selector(".end"); shot(a, "8-fin"); assert n >= 10 and len(s["log"]) == n, n; assert a.locator(".podium li").count() == 3; a.click(".end summary"); assert a.locator(".hist li").count() == n
         a.click("[data-do=again]"); a.wait_for_function("document.body.dataset.phase === 'play'"); s = state(a, code); assert s["gid"] == 2 and not any(s["pts"].values()); print(f"partie à 3 finie en {n} questions, revanche : ok")
         a.click("[data-do=menu]"); shot(a, "9-menu"); a.click("#dlg [data-do=lobby]"); a.wait_for_selector("#ask[open]"); a.click("[data-do=yes]"); [q.wait_for_selector("#lobby:not([hidden])") for q in P.values()]; print("arrêter et revenir au salon : ok")
+
+    if PART == "duo":
+        c, code, P = table(["Marie-Capucine", "Bob"], ""); a, b = P.values(); assert "À 2, vous jouez ensemble" in a.inner_text(".note") and "9 questions" in a.inner_text(".note"); shot(a, "30-duo-salon")
+        a.click("#lobby [data-do=rules]"); [a.click(f"[data-page='{k}']") for k in (1, 2)]; assert "un seul score" in a.inner_text("#dlg").lower(); shot(a, "30-duo-regles"); a.click("#dlg summary"); assert "départager" not in a.inner_text("#dlg"); a.click("#dlg [data-do=close] >> nth=-1")
+        a.click("[data-do=start]"); a.wait_for_selector("#intro.land"); s = state(a, code); e, g = P[who(P, s["esprit"])], P[who(P, s["guess"][0])]; n = who(P, s["guess"][0]); e.wait_for_timeout(600); assert n in e.inner_text("#intro p"); shot(e, "31-duo-tirage-moi"); [q.wait_for_selector("#intro", state="hidden") for q in P.values()]
+        assert f"{n} cherche ton nombre" in e.inner_text(".tip"); shot(e, "31-duo-esprit"); shot(g, "31-duo-devine"); y = 1900 if s["q"].get("y") else 0; write(e, y + 50); write(g, y + 50); [q.wait_for_function("document.body.dataset.rv === 'done'", timeout=20000) for q in P.values()]
+        assert "+3" in g.inner_text(".gain") and "Dans le mille" in g.inner_text(".gain") and "3" in e.inner_text(".board"); shot(g, "32-duo-revele"); assert g.locator("[data-do=next]").count() and e.locator("[data-do=next]").count(), "à deux, chacun peut passer à la suite"
+        for w, h in ((320, 568), (360, 640), (412, 915)): g.set_viewport_size({"width": w, "height": h}); fits(g, f"révélation à deux {w}"); shot(g, f"32-duo-revele-{w}"); b_ = g.evaluate(FIT) if h > 600 else []; assert not b_, b_
+        g.set_viewport_size({"width": 375, "height": 667}); [(q.goto(q.url + "&rapide"), q.wait_for_selector("#game:not([hidden])")) for q in P.values()]; k = 1; close = [50, 60, 90, 99, 50, 51, 20]
+        while True:
+            nxt(a, code); s = state(a, code)
+            if s["phase"] == "end": break
+            if s["kind"] == "all": assert "même nombre" in a.inner_text(".who") and "Bob" in a.inner_text(".tip"); shot(a, "33-duo-derniere"); quick(a, 1950 if s["q"].get("y") else 40); quick(b, 1950 if s["q"].get("y") else 40); a.wait_for_function("document.body.dataset.phase === 'reveal'"); s = state(a, code); assert s["res"]["gain"] == 6; assert "Pareil" in a.inner_text(".thought"); shot(a, "33-duo-pareil")
+            else: s = turn(P, code, [close[k % 7]], 50)
+            k += 1; assert k < 12
+        assert k == 9, k; a.wait_for_selector(".duo-end"); sc = list(s["pts"].values())[0]; assert f"{sc} points sur 30" in a.inner_text("h2"), a.inner_text(".end"); assert not a.locator(".podium").count(); shot(a, "34-duo-fin"); [a.set_viewport_size({"width": w, "height": h}) or fits(a, f"fin à deux {w}") or shot(a, f"34-duo-fin-{w}") for w, h in ((320, 568), (412, 915))]
+        a.click(".end summary"); assert a.locator(".hist li").count() == 9 and "Le milieu" not in a.inner_text(".hist"); a.reload(); a.wait_for_selector(".duo-end"); assert f"Votre record : {sc}" in a.inner_text(".mot").replace("\u00a0", " ")
+        # sur la télé
+        tv = player("tele", code, c, "&tele&rapide"); tv.set_viewport_size({"width": 1280, "height": 720}); tv.wait_for_selector(".duo-end"); shot(tv, "35-tv-duo-fin"); b_ = tv.evaluate(FIT); assert not b_, b_
+        a.click("[data-do=again]"); tv.wait_for_function("document.body.dataset.phase === 'play'"); shot(tv, "35-tv-duo-question"); turn(P, code, [55], 50); tv.wait_for_selector(".gain.in"); [tv.set_viewport_size({"width": w, "height": h}) or shot(tv, "35-tv-duo-" + m) for m, w, h in sizes if m in ("hd", "ipad")]; b_ = tv.evaluate(FIT); assert not b_, b_
+        print(f"à deux : 9 questions, un seul score ({sc} sur 30), record, télé : ok")
 
     if PART == "tele":
         c = ctx(1920, 1080, 1); tv = player("tele", None, c, "&tele"); tv.wait_for_timeout(500); shot(tv, "20-tv-accueil"); inview(tv, ".links", "accueil télé"); tv.click("#btn-create"); tv.wait_for_selector("#lobby:not([hidden])"); code = tv.inner_text("#lobby-code"); P = {}

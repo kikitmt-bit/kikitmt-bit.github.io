@@ -4,12 +4,13 @@
 // Les autres ne cherchent pas la bonne réponse : ils cherchent le nombre qu'elle a écrit. Les plus proches marquent.
 // 3 ou 4 joueurs : 3 points au plus proche. 5 ou 6 : 3 et 2. À partir de 7 : 3, 2 et 1. À égalité, mêmes points.
 // La dernière question, « Que pense tout le monde ? », vise le milieu de toutes les réponses et compte double.
+// À 2 : on joue ensemble, pour un seul score (st.duo). 3, 2 ou 1 point selon que les deux nombres sont proches ; à la dernière question, chacun essaie d'écrire le même nombre que l'autre.
 import { BANK } from "./questions.js";
 
 export const GAME = "medium", VERSION = 2;
-export const MIN = 3, MAX = 12, HEADS = 12, TIMES = [30, 45, 60], INTRO_MS = 3400, LATE_MS = 15000, GRACE_MS = 1500, TOP = 1e30;
+export const MIN = 2, MAX = 12, HEADS = 12, TIMES = [30, 45, 60], INTRO_MS = 3400, LATE_MS = 15000, GRACE_MS = 1500, TOP = 1e30;
 export const points = (n) => (n >= 7 ? [3, 2, 1] : n >= 5 ? [3, 2] : [3]);
-export const lapsFor = (n) => (n <= 3 ? 3 : n <= 6 ? 2 : 1);
+export const lapsFor = (n) => (n <= 2 ? 4 : n === 3 ? 3 : n <= 6 ? 2 : 1);
 
 // ---------- les questions ----------
 export const ALL = Object.entries(BANK).flatMap(([theme, l]) => l.map(([t, u, a, note = "", f = ""]) => {
@@ -23,8 +24,9 @@ const seen = (used, t) => { const m = mark(t); for (let i = 0; i < used.length; 
 
 // Surtout des questions concrètes, avec une vraie réponse : environ sept sur dix. Un avis ou une question sur un autre joueur est toujours suivi d'une question concrète.
 // Jamais un thème vu dans les trois dernières.
-export function drawQuestion(st, rand, { all = false } = {}) {
-  const ok = (q) => (st.opts.piment || !q.x) && (!all || q.kind !== "autre"), last = st.recent || [];
+export const isNoel = (t) => { const d = new Date(t), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6); }; // les questions de Noël ne sortent pas en juillet
+export function drawQuestion(st, rand, { all = false, noel = true } = {}) {
+  const ok = (q) => (st.opts.piment || !q.x) && (noel || q.theme !== "noel") && (!all || q.kind !== "autre"), last = st.recent || [];
   let pool = ALL.filter((q) => ok(q) && !seen(st.used, q.t));
   if (pool.length < 12) { st.used = st.used.slice(-60); pool = ALL.filter((q) => ok(q) && !seen(st.used, q.t)); }
   const themes = last.map((x) => x.theme), x = last.length && last.at(-1).kind === "vrai" ? rand() : 1, k = x < 0.24 && !all ? "autre" : x < 0.42 ? "avis" : "vrai";
@@ -82,6 +84,15 @@ export function rank(q, target, list, prize) {
   l.forEach((x, i) => { x.k = i && eq(x.d, l[i - 1].d) ? l[i - 1].k : i; x.p = prize[x.k] || 0; });
   return l.map(({ d, ...x }) => x);
 }
+// À 2, il n'y a pas de « plus proche » : c'est l'écart entre les deux nombres qui compte.
+export function near(q, a, b) {
+  const d = Math.abs(a - b), [x, y, z] = q.y ? [1, 5, 12] : q.u === "sur 100" ? [3, 10, 20] : [0, 0, 0];
+  if (eq(a, b)) return 3;
+  if (x) return d <= x ? 3 : d <= y ? 2 : d <= z ? 1 : 0;
+  const k = Math.max(a, b) / Math.max(Math.min(a, b), 0.5); // en nombre de fois ; à un près, c'est toujours tout près
+  return k <= (q.r ? 1.5 : 1.1) ? 3 : k <= (q.r ? 3 : 1.35) || d <= 1 ? 2 : k <= (q.r ? 10 : 2) ? 1 : 0;
+}
+export const DUO_MAX = 4 * 2 * 3 + 6;
 // Les réponses ne sont pas lisibles à l'œil nu dans l'état partagé avant la révélation.
 export const seal = (n) => [...String(n)].map((c) => String.fromCharCode(c.charCodeAt(0) + 49)).reverse().join("");
 export const unseal = (s) => +[...s].reverse().map((c) => String.fromCharCode(c.charCodeAt(0) - 49)).join("");
@@ -107,7 +118,7 @@ const remaining = (st, on) => here(st, on).reduce((s, u) => s + Math.max(0, st.l
 
 // ---------- une question ----------
 function draw(st, env) { // st.about : le joueur dont parle la question. Il connaît la vraie réponse, et doit deviner ce que l'autre imagine
-  st.q = drawQuestion(st, env.rand, { all: st.kind !== "turn" });
+  st.q = drawQuestion(st, env.rand, { all: st.kind !== "turn", noel: isNoel(env.now) });
   const l = st.guess.filter((u) => u !== st.about); st.about = st.q.kind === "autre" ? any(l.length ? l : st.guess, env.rand) : null;
 }
 function ask(st, env, kind, esprit, guess) {
@@ -118,12 +129,12 @@ function ask(st, env, kind, esprit, guess) {
   st.total = st.no + (kind === "turn" ? remaining(st, env.online) : 0); // les passages qui restent, et la dernière question
 }
 export function nextRound(st, env) {
-  const on = env.online, l = here(st, on);
+  const on = env.online, l = here(st, on).filter((u) => !st.duo || u in st.pts); // à deux, un troisième attend la partie suivante
   for (const u of l) if (!(u in st.pts)) { st.pts[u] = 0; st.turns[u] = Math.min(st.laps, ...Object.values(st.turns)); } // quelqu'un qui arrive en cours de partie
   if (l.length < 2) return finish(st);
   if (!st.finale) {
     let c = l.filter((u) => st.turns[u] < st.laps);
-    if (c.length && l.length > 2) {
+    if (c.length && (st.duo || l.length > 2)) {
       const low = Math.min(...c.map((u) => st.turns[u])); c = c.filter((u) => st.turns[u] === low);
       if (c.length > 1) c = c.filter((u) => u !== st.last);
       const u = any(c, env.rand); st.last = u;
@@ -132,6 +143,7 @@ export function nextRound(st, env) {
     st.finale = true;
     return ask(st, env, "all", null, l);
   }
+  if (st.duo) return finish(st);
   const top = Math.max(...Object.values(st.pts)), tied = Object.keys(st.pts).filter((u) => st.pts[u] === top), can = tied.filter((u) => l.includes(u));
   if (can.length < 2 || (st.ties = (st.ties || 0) + 1) > 3) return finish(st);
   const rest = l.filter((u) => !can.includes(u)), low = Math.min(...rest.map((u) => st.pts[u]));
@@ -140,16 +152,21 @@ export function nextRound(st, env) {
 function finish(st) {
   st.phase = "end"; st.deadline = 0;
   const top = Math.max(...Object.values(st.pts)); st.win = Object.keys(st.pts).filter((u) => st.pts[u] === top);
-  for (const u of st.win) st.wins[u] = (st.wins[u] || 0) + 1;
+  if (!st.duo) for (const u of st.win) st.wins[u] = (st.wins[u] || 0) + 1;
 }
 function reveal(st, env) {
   const got = st.guess.filter((u) => u in st.sealed).map((u) => [u, unseal(st.sealed[u])]);
   const target = st.esprit ? unseal(st.sealed[st.esprit]) : middle(st.q, got.map((x) => x[1]));
   const base = st.kind === "tie" ? [1] : points(answerers(st).length).map((p) => p * (st.kind === "all" ? 2 : 1));
   const list = rank(st.q, target, got, base);
-  for (const x of list) st.pts[x.u] = (st.pts[x.u] || 0) + x.p;
+  let gain = 0;
+  if (st.duo) { // un seul score : les deux joueurs ont toujours les mêmes points
+    gain = st.kind === "all" ? (got.length > 1 ? 2 * near(st.q, got[0][1], got[1][1]) : 0) : got.length ? near(st.q, got[0][1], target) : 0;
+    for (const x of list) x.p = 0;
+    for (const u in st.pts) st.pts[u] += gain;
+  } else for (const x of list) st.pts[x.u] = (st.pts[x.u] || 0) + x.p;
   if (st.kind === "turn") st.turns[st.esprit]++;
-  st.res = { target, list, none: st.guess.filter((u) => !(u in st.sealed)) };
+  st.res = { target, list, gain, none: st.guess.filter((u) => !(u in st.sealed)) };
   st.phase = "reveal"; st.at = env.now; st.deadline = 0;
   st.log.push({ t: st.q.t, u: st.q.u, y: st.q.y, r: st.q.r, v: st.q.v, a: st.about, e: st.esprit, kind: st.kind, n: target, l: list });
 }
@@ -170,7 +187,7 @@ export function apply(st, env, u, a) {
       return true;
     case "bots": {
       if (!boss || st.phase !== "lobby") return false;
-      const n = Math.max(1, MIN - here(st, env.online).length);
+      const n = Math.max(1, 3 - here(st, env.online).length); // seul, on essaie le vrai jeu : à trois
       for (let i = 0; i < n && here(st, env.online).length < MAX; i++) { const free = BOTS.filter((b) => !Object.values(st.bots).includes(b)); if (!free.length) break; const id = "bot-" + mark(free[0]); st.bots[id] = free[0]; st.seats.push(id); st.face[id] = pickFace(st, id, BOTS.indexOf(free[0]) * 5 + 3); }
       return true;
     }
@@ -179,7 +196,7 @@ export function apply(st, env, u, a) {
       const l = here(st, env.online);
       if (!boss || playing(st) || l.length < MIN) return false;
       st.seats = [...st.seats.filter((x) => l.includes(x)), ...st.seats.filter((x) => !l.includes(x))];
-      Object.assign(st, { gid: (st.gid || 0) + 1, no: 0, laps: lapsFor(l.length), pts: Object.fromEntries(l.map((x) => [x, 0])), turns: Object.fromEntries(l.map((x) => [x, 0])), finale: false, ties: 0, last: st.last || null, log: [], win: null });
+      Object.assign(st, { gid: (st.gid || 0) + 1, no: 0, duo: l.length === 2, laps: lapsFor(l.length), pts: Object.fromEntries(l.map((x) => [x, 0])), turns: Object.fromEntries(l.map((x) => [x, 0])), finale: false, ties: 0, last: st.last || null, log: [], win: null });
       nextRound(st, env); return true;
     }
     case "lobby": if (!boss || st.phase === "lobby") return false; st.phase = "lobby"; st.deadline = 0; return true;
@@ -197,7 +214,7 @@ export function apply(st, env, u, a) {
       if (stale || !boss || st.phase !== "play") return false;
       if (enough(st)) reveal(st, env); else giveUp(st, env);
       return true;
-    case "next": if (stale || st.phase !== "reveal" || !(boss || u === st.esprit)) return false; nextRound(st, env); return true;
+    case "next": if (stale || st.phase !== "reveal" || !(boss || u === st.esprit || (st.duo && u in st.pts))) return false; nextRound(st, env); return true;
   }
   return false;
 }
