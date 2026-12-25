@@ -1,6 +1,6 @@
 // Les règles, sans affichage ni réseau. Seul l'appareil de l'hôte (l'arbitre) exécute apply() et tick().
 //
-// « Que pense Maxime ? » Une personne tirée au sort répond en secret à une question dont la réponse est un nombre.
+// « Que pense Johnny ? » Une personne tirée au sort répond en secret à une question dont la réponse est un nombre.
 // Les autres ne cherchent pas la bonne réponse : ils cherchent le nombre qu'elle a écrit. Les plus proches marquent.
 // 3 ou 4 joueurs : 3 points au plus proche. 5 ou 6 : 3 et 2. À partir de 7 : 3, 2 et 1. À égalité, mêmes points.
 // La dernière question, « Que pense tout le monde ? », vise le milieu de toutes les réponses et compte double.

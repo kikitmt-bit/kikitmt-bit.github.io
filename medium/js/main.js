@@ -318,10 +318,10 @@ let page = 0;
 function rules(k = 0) {
   const bub = (t, c = "") => `<b class="bub ${c}">${t}</b>`;
   const pages = [
-    ["Que pense Maxime ?", `<div class="demo">${head(6, { center: `<text x="172" y="232" text-anchor="middle" class="qm">?</text>` })}</div>`,
-      "On tire quelqu'un au sort, et une question dont la réponse est <b>un nombre</b>. Maxime écrit en secret sa réponse la plus sincère."],
+    ["Que pense Johnny ?", `<div class="demo">${head(6, { center: `<text x="172" y="232" text-anchor="middle" class="qm">?</text>` })}</div>`,
+      "On tire quelqu'un au sort, et une question dont la réponse est <b>un nombre</b>. Johnny écrit en secret sa réponse la plus sincère."],
     ["Pas la bonne réponse", `<div class="demo two"><div>${head(1)}${bub("20 000 francs ?")}</div><div>${head(6)}${bub("31 000 francs", "dark")}</div></div>`,
-      "Tous les autres écrivent <b>le nombre que Maxime va répondre</b>. Tu connais la vraie réponse ? Alors devine de combien Maxime va se tromper."],
+      "Tous les autres écrivent <b>le nombre que Johnny va répondre</b>. Tu connais la vraie réponse ? Alors devine de combien Johnny va se tromper."],
     ["Le plus proche marque", `<div class="demo"><table><tr><th>Joueurs</th><th>1er</th><th>2e</th><th>3e</th></tr><tr><td>3 ou 4</td><td>3</td><td></td><td></td></tr><tr><td>5 ou 6</td><td>3</td><td>2</td><td></td></tr><tr><td>7 à 12</td><td>3</td><td>2</td><td>1</td></tr></table></div>`,
       "À égalité, mêmes points. La dernière question demande ce que pense <b>tout le monde</b> : visez le milieu de toutes les réponses, ça compte double."],
   ];

@@ -16,7 +16,7 @@ FONTS = "@font-face{font-family:Righteous;src:url(css/fonts/righteous.woff2)}@fo
 ICON = f"<style>body{{margin:0;width:512px;height:512px;overflow:hidden;position:relative;{RINGS % ('46% 46%', 60, 61, 120, 121)}}}svg{{position:absolute;left:44px;top:46px;width:440px;height:auto}}</style>HEAD"
 OG = f"""<style>{FONTS} body{{margin:0;width:1200px;height:630px;overflow:hidden;color:#3A0E26;position:relative;{RINGS % ('918px 270px', 66, 67, 132, 133)}}}
 svg{{position:absolute;right:20px;top:26px;width:560px;height:auto}} h1{{position:absolute;left:60px;top:86px;margin:0;font:400 150px/1 Righteous;text-transform:uppercase}} p{{position:absolute;left:66px;top:270px;margin:0;font:800 58px/1.12 Lexend;width:560px}} b{{position:absolute;left:60px;bottom:62px;font:700 32px Lexend;background:#3A0E26;color:#FFE9DC;border-radius:18px;padding:16px 26px}}</style>
-<h1>Médium</h1><p>Que pense Maxime&nbsp;?</p><b>Lis dans la tête des autres</b>HEAD"""
+<h1>Médium</h1><p>Que pense Johnny&nbsp;?</p><b>Lis dans la tête des autres</b>HEAD"""
 
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, directory=str(ROOT)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()

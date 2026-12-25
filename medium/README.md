@@ -1,6 +1,6 @@
 # Médium
 
-« Que pense Maxime ? » Une personne tirée au sort répond en secret à une question dont la réponse est un nombre. Tous les autres écrivent le nombre qu'elle a mis, pas la bonne réponse. Les plus proches marquent.
+« Que pense Johnny ? » Une personne tirée au sort répond en secret à une question dont la réponse est un nombre. Tous les autres écrivent le nombre qu'elle a mis, pas la bonne réponse. Les plus proches marquent.
 
 En ligne : https://kikitmt-bit.github.io/medium/ (grand écran, facultatif : `/tv`)
 
