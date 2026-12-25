@@ -59,6 +59,7 @@ fieldset { border: 0; padding: 0; min-width: 0; } legend { padding: 0; font-weig
 .extra { display: flex; flex-wrap: wrap; gap: 8px; } .extra:empty { display: none; }
 .foot { margin-top: auto; display: flex; gap: 10px; align-items: center; justify-content: center; text-align: center; font-weight: 600; } .foot:empty { display: none; }
 #lobby-foot, #g-bar { position: sticky; bottom: max(10px, env(safe-area-inset-bottom)); }
+body:not(.tv)[data-phase=end] #g-bar { bottom: 0; margin: auto -18px calc(-1 * max(14px, env(safe-area-inset-bottom))); padding: 12px 18px max(14px, env(safe-area-inset-bottom)); background: var(--o); border-radius: 22px 22px 0 0; } /* à la fin, la liste passe derrière les boutons */
 #lobby-foot > p, #g-bar > p { width: 100%; background: var(--cream); color: var(--ink); border-radius: var(--r); padding: 13px 16px; }
 #lobby-foot .btn:disabled { border: 3px solid var(--ink); }
 
